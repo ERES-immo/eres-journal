@@ -293,6 +293,11 @@ footer a:hover{text-decoration:underline}
 .apparait.vu{opacity:1;transform:none}
 /* ===== Journal ===== */
 .jr-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px;margin-top:40px}
+.jr-plus{margin-top:32px;border:0!important}
+.jr-plus>summary{display:flex;list-style:none;cursor:pointer;width:max-content;margin:0 auto}
+.jr-plus>summary::-webkit-details-marker{display:none}
+.jr-plus>summary::after{content:none!important}
+.jr-plus[open]>summary .plus,.jr-plus:not([open])>summary .moins{display:none}
 .jr-carte{display:flex;flex-direction:column;gap:12px;padding:30px;background:var(--casse);border:1px solid var(--trait);color:var(--ink);text-decoration:none;transition:border-color .2s}
 .jr-carte:hover{border-color:var(--ink)}
 .jr-carte h3{margin:0;font:400 26px/1.2 var(--serif)}
@@ -475,6 +480,7 @@ footer a:hover{text-decoration:underline}
    <p>Les nouvelles du marché, du crédit et de la réglementation, et ce qu’elles changent pour vos projets sur le littoral de l’Hérault.</p>
   </div>
   <div class="jr-liste" id="jrListe"></div>
+  <details class="jr-plus" id="jrPlus" hidden><summary class="btn ghost"><span class="plus">Voir plus</span><span class="moins">Voir moins</span></summary><div class="jr-liste" id="jrAnciens"></div></details>
  </div>
 </section>
 
@@ -1672,7 +1678,12 @@ const ARTICLES = [
  const date=d=>new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
  function affiche(){
  const tri=ARTICLES.slice().sort((a,b)=>b.date.localeCompare(a.date));
- liste.innerHTML=tri.map(a=>`<a class="jr-carte" href="#${esc(a.slug)}"><span class="jr-meta">${esc(a.cat)} · ${date(a.date)}</span><h3>${esc(a.titre)}</h3><p>${esc(a.chapo)}</p><span class="jr-lire">Lire l’article</span></a>`).join("");
+ // Les deux dernières dates restent visibles, les articles plus anciens vont dans « Voir plus »
+ const jours=[...new Set(tri.map(a=>a.date))].slice(0,2),anciens=tri.filter(a=>!jours.includes(a.date));
+ const carte=a=>`<a class="jr-carte" href="#${esc(a.slug)}"><span class="jr-meta">${esc(a.cat)} · ${date(a.date)}</span><h3>${esc(a.titre)}</h3><p>${esc(a.chapo)}</p><span class="jr-lire">Lire l’article</span></a>`;
+ liste.innerHTML=tri.filter(a=>jours.includes(a.date)).map(carte).join("");
+ document.getElementById("jrAnciens").innerHTML=anciens.map(carte).join("");
+ document.getElementById("jrPlus").hidden=!anciens.length;
  }
  affiche();
  function voir(){
